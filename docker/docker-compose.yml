@@ -1,0 +1,40 @@
+version: "3.9"
+services:
+  app:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    container_name: riskpulse-app
+    ports:
+      - "8000:8000"
+    environment:
+      - POSTGRES_HOST=postgres
+      - POSTGRES_DB=riskpulse
+      - POSTGRES_USER=riskpulse
+      - POSTGRES_PASSWORD=riskpulse
+      - REDIS_URL=redis://redis:6379/0
+    depends_on:
+      - postgres
+      - redis
+
+  postgres:
+    image: postgres:15
+    container_name: riskpulse-postgres
+    restart: unless-stopped
+    environment:
+      - POSTGRES_USER=riskpulse
+      - POSTGRES_PASSWORD=riskpulse
+      - POSTGRES_DB=riskpulse
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  redis:
+    image: redis:7
+    container_name: riskpulse-redis
+    ports:
+      - "6379:6379"
+
+volumes:
+  pgdata:
